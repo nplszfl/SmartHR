@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.smarthr.employee.repository.EmployeeRepository">
+
+    <select id="findByConditions" resultType="com.smarthr.employee.model.Employee">
+        SELECT * FROM employee WHERE deleted = 0
+        <if test="department != null and department != ''">
+            AND department = #{department}
+        </if>
+        <if test="status != null and status != ''">
+            AND employee_status = #{status}
+        </if>
+        <if test="position != null and position != ''">
+            AND position = #{position}
+        </if>
+        <if test="hireDateStart != null">
+            AND hire_date &gt;= #{hireDateStart}
+        </if>
+        <if test="hireDateEnd != null">
+            AND hire_date &lt;= #{hireDateEnd}
+        </if>
+        ORDER BY hire_date DESC
+    </select>
+
+    <select id="findByDepartment" resultType="com.smarthr.employee.model.Employee">
+        SELECT * FROM employee WHERE deleted = 0 AND department = #{department} ORDER BY full_name ASC
+    </select>
+
+    <select id="findByStatus" resultType="com.smarthr.employee.model.Employee">
+        SELECT * FROM employee WHERE deleted = 0 AND employee_status = #{status} ORDER BY hire_date DESC
+    </select>
+
+    <select id="findByManagerId" resultType="com.smarthr.employee.model.Employee">
+        SELECT * FROM employee WHERE deleted = 0 AND manager_id = #{managerId} ORDER BY full_name ASC
+    </select>
+
+    <select id="findByPosition" resultType="com.smarthr.employee.model.Employee">
+        SELECT * FROM employee WHERE deleted = 0 AND position = #{position} ORDER BY full_name ASC
+    </select>
+
+    <select id="countByStatus" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM employee WHERE deleted = 0 AND employee_status = #{status}
+    </select>
+
+    <select id="countByDepartment" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM employee WHERE deleted = 0 AND department = #{department}
+    </select>
+
+    <select id="findOnLeave" resultType="com.smarthr.employee.model.Employee">
+        SELECT * FROM employee WHERE deleted = 0 AND employee_status = 'on_leave' ORDER BY full_name ASC
+    </select>
+
+    <select id="findRecentlyHired" resultType="com.smarthr.employee.model.Employee">
+        SELECT * FROM employee WHERE deleted = 0 AND hire_date &gt;= DATE_SUB(CURDATE(), INTERVAL #{days} DAY) ORDER BY hire_date DESC
+    </select>
+
+    <select id="findDueForReview" resultType="com.smarthr.employee.model.Employee">
+        SELECT * FROM employee WHERE deleted = 0 AND employee_status = 'active' 
+        AND (last_review_date IS NULL OR last_review_date &lt;= DATE_SUB(CURDATE(), INTERVAL #{daysFromNow} DAY))
+        ORDER BY last_review_date ASC
+    </select>
+
+</mapper>

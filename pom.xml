@@ -20,10 +20,12 @@
     <modules>
         <module>common</module>
         <module>gateway</module>
+        <module>ai-service</module>
         <module>candidate-service</module>
         <module>job-service</module>
         <module>interview-service</module>
-
+        <module>employee-service</module>
+        <module>analytics-service</module>
     </modules>
 
     <properties>
