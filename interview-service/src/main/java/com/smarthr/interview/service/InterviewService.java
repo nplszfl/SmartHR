@@ -11,7 +11,9 @@ import com.smarthr.common.exception.BusinessException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -146,6 +148,41 @@ public class InterviewService {
 
     public Long countByStatus(Integer status) {
         return interviewRepository.countByStatus(status);
+    }
+
+    public Long countAll() {
+        return interviewRepository.selectCount(null);
+    }
+
+    public List<InterviewDTO> getTodayInterviews() {
+        LocalDateTime startOfDay = LocalDateTime.now().toLocalDate().atStartOfDay();
+        LocalDateTime endOfDay = startOfDay.plusDays(1);
+        return interviewRepository.selectList(
+            new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<Interview>()
+                .ge(Interview::getScheduledAt, startOfDay)
+                .lt(Interview::getScheduledAt, endOfDay)
+                .orderByAsc(Interview::getScheduledAt)
+        ).stream().map(this::toDTO).toList();
+    }
+
+    public List<InterviewDTO> getPastInterviews(int days) {
+        LocalDateTime cutoff = LocalDateTime.now().minusDays(days);
+        return interviewRepository.selectList(
+            new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<Interview>()
+                .lt(Interview::getScheduledAt, LocalDateTime.now())
+                .orderByDesc(Interview::getScheduledAt)
+        ).stream().map(this::toDTO).toList();
+    }
+
+    public Map<String, Object> getStatistics() {
+        Map<String, Object> stats = new HashMap<>();
+        stats.put("totalInterviews", interviewRepository.selectCount(null));
+        stats.put("scheduled", countByStatus(1));
+        stats.put("inProgress", countByStatus(2));
+        stats.put("completed", countByStatus(3));
+        stats.put("cancelled", countByStatus(4));
+        stats.put("rescheduled", countByStatus(5));
+        return stats;
     }
 
     private InterviewDTO toDTO(Interview interview) {

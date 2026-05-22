@@ -11,7 +11,9 @@ import com.smarthr.common.exception.BusinessException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -117,6 +119,38 @@ public class JobService {
 
     public Long countByStatus(Integer status) {
         return jobRepository.countByStatus(status);
+    }
+
+    public Long countAll() {
+        return jobRepository.selectCount(null);
+    }
+
+    public List<JobDTO> getActiveJobs() {
+        return jobRepository.selectList(
+            new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<Job>()
+                .eq(Job::getStatus, 2)
+                .orderByDesc(Job::getCreateTime)
+        ).stream().map(this::toDTO).toList();
+    }
+
+    public List<JobDTO> searchJobs(String keyword) {
+        return jobRepository.selectList(
+            new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<Job>()
+                .like(Job::getTitle, keyword)
+                .or()
+                .like(Job::getDescription, keyword)
+                .orderByDesc(Job::getCreateTime)
+        ).stream().map(this::toDTO).toList();
+    }
+
+    public Map<String, Object> getStatistics() {
+        Map<String, Object> stats = new HashMap<>();
+        stats.put("totalJobs", jobRepository.selectCount(null));
+        stats.put("draftJobs", countByStatus(1));
+        stats.put("openJobs", countByStatus(2));
+        stats.put("pausedJobs", countByStatus(3));
+        stats.put("closedJobs", countByStatus(4));
+        return stats;
     }
 
     private JobDTO toDTO(Job job) {

@@ -11,7 +11,9 @@ import com.smarthr.common.exception.BusinessException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -100,6 +102,49 @@ public class CandidateService {
 
     public Long countByStatus(Integer status) {
         return candidateRepository.countByStatus(status);
+    }
+
+    public Long countAll() {
+        return candidateRepository.selectCount(null);
+    }
+
+    public Long countByJob(Long jobId) {
+        return candidateRepository.findByJobId(jobId).stream().count();
+    }
+
+    public List<CandidateDTO> getBySource(String source) {
+        return candidateRepository.selectList(
+            new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<Candidate>()
+                .eq(Candidate::getSource, source)
+        ).stream().map(this::toDTO).toList();
+    }
+
+    public List<CandidateDTO> searchByName(String name) {
+        return candidateRepository.selectList(
+            new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<Candidate>()
+                .like(Candidate::getName, name)
+        ).stream().map(this::toDTO).toList();
+    }
+
+    public List<CandidateDTO> getRecentApplicants(int days) {
+        LocalDateTime cutoff = LocalDateTime.now().minusDays(days);
+        return candidateRepository.selectList(
+            new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<Candidate>()
+                .ge(Candidate::getAppliedAt, cutoff)
+                .orderByDesc(Candidate::getAppliedAt)
+        ).stream().map(this::toDTO).toList();
+    }
+
+    public Map<String, Object> getStatistics() {
+        Map<String, Object> stats = new HashMap<>();
+        stats.put("totalCandidates", candidateRepository.selectCount(null));
+        stats.put("newApplicants", countByStatus(1));
+        stats.put("screening", countByStatus(2));
+        stats.put("interviewing", countByStatus(3));
+        stats.put("offerExtended", countByStatus(4));
+        stats.put("hired", countByStatus(5));
+        stats.put("rejected", countByStatus(6));
+        return stats;
     }
 
     private CandidateDTO toDTO(Candidate candidate) {
