@@ -34,4 +34,12 @@
         SELECT COUNT(*) FROM candidate WHERE deleted = 0 AND status = #{status}
     </select>
 
+    <select id="countBySource" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM candidate WHERE deleted = 0 AND source = #{source}
+    </select>
+
+    <select id="countGroupBySource" resultType="java.util.HashMap">
+        SELECT source, COUNT(*) as count FROM candidate WHERE deleted = 0 GROUP BY source
+    </select>
+
 </mapper>

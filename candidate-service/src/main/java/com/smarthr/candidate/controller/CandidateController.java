@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/candidates")
@@ -67,5 +68,15 @@ public class CandidateController {
     @GetMapping("/count/status/{status}")
     public ApiResponse<Long> countByStatus(@PathVariable Integer status) {
         return ApiResponse.success(candidateService.countByStatus(status));
+    }
+
+    @GetMapping("/count/total")
+    public ApiResponse<Long> countTotal() {
+        return ApiResponse.success(candidateService.countAll());
+    }
+
+    @GetMapping("/count/by-source")
+    public ApiResponse<Map<String, Long>> countAllBySource() {
+        return ApiResponse.success(candidateService.countAllBySource());
     }
 }

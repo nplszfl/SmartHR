@@ -112,6 +112,21 @@ public class CandidateService {
         return candidateRepository.findByJobId(jobId).stream().count();
     }
 
+    public Long countBySource(String source) {
+        return candidateRepository.countBySource(source);
+    }
+
+    public Map<String, Long> countAllBySource() {
+        Map<String, Long> result = new HashMap<>();
+        List<Map<String, Object>> groupResult = candidateRepository.countGroupBySource();
+        for (Map<String, Object> row : groupResult) {
+            String source = row.get("source") != null ? row.get("source").toString() : "Other";
+            Long count = ((Number) row.get("count")).longValue();
+            result.put(source, count);
+        }
+        return result;
+    }
+
     public List<CandidateDTO> getBySource(String source) {
         return candidateRepository.selectList(
             new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<Candidate>()

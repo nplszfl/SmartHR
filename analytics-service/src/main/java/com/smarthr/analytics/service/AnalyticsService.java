@@ -535,6 +535,14 @@ public class AnalyticsService {
     }
 
     private Map<String, Long> getCandidatesBySource() {
+        try {
+            ApiResponse<Map<String, Long>> response = candidateClient.countAllBySource();
+            if (response != null && response.getData() != null) {
+                return response.getData();
+            }
+        } catch (Exception e) {
+            log.warn("Failed to get candidates by source from candidate service: {}", e.getMessage());
+        }
         Map<String, Long> sources = new HashMap<>();
         sources.put("Website", 0L);
         sources.put("LinkedIn", 0L);

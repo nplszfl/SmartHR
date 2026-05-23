@@ -21,4 +21,8 @@ feign:
     config:
       default:
         connectTimeout: 5000
-        readTimeout: 5000
+        readTimeout: 10000
+
+ai:
+  service:
+    url: ${AI_SERVICE_URL:http://localhost:8085}

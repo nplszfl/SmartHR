@@ -1,6 +1,7 @@
 com/smarthr/candidate/controller/AICandidateController.class
 com/smarthr/candidate/ai/ResumeAnalysisResponse.class
 com/smarthr/candidate/CandidateServiceApplication.class
+com/smarthr/candidate/ai/ResumeAnalysisResponse$ResumeAnalysisResponseBuilder.class
 com/smarthr/candidate/dto/CandidateDTO.class
 com/smarthr/candidate/controller/CandidateController.class
 com/smarthr/candidate/service/CandidateService.class

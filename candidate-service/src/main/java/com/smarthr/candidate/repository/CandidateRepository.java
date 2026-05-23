@@ -21,4 +21,10 @@ public interface CandidateRepository extends BaseMapper<Candidate> {
     List<Candidate> findByJobId(@Param("jobId") Long jobId);
     
     Long countByStatus(@Param("status") Integer status);
+    
+    Long countBySource(@Param("source") String source);
+    
+    @SuppressWarnings("MyBatisXmlSufficientAnnotations")
+    @org.apache.ibatis.annotations.Select("SELECT source, COUNT(*) as count FROM candidate GROUP BY source")
+    java.util.List<java.util.Map<String, Object>> countGroupBySource();
 }

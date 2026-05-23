@@ -5,6 +5,7 @@ import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @FeignClient(name = "candidate-service", url = "${candidate.service.url:http://localhost:8082}")
 public interface CandidateClient {
@@ -20,4 +21,7 @@ public interface CandidateClient {
 
     @GetMapping("/candidates/status/{status}")
     ApiResponse<List<Object>> getByStatus(@PathVariable("status") Integer status);
+
+    @GetMapping("/candidates/count/by-source")
+    ApiResponse<Map<String, Long>> countAllBySource();
 }
