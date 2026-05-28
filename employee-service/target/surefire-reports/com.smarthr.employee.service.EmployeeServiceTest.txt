@@ -1,0 +1,101 @@
+-------------------------------------------------------------------------------
+Test set: com.smarthr.employee.service.EmployeeServiceTest
+-------------------------------------------------------------------------------
+Tests run: 13, Failures: 0, Errors: 10, Skipped: 0, Time elapsed: 0.581 s <<< FAILURE! -- in com.smarthr.employee.service.EmployeeServiceTest
+com.smarthr.employee.service.EmployeeServiceTest.getByEmployeeNumber_whenExists_returnsEmployee -- Time elapsed: 0.530 s <<< ERROR!
+java.lang.NullPointerException: Cannot invoke "java.lang.Integer.intValue()" because the return value of "com.smarthr.employee.model.Employee.getTotalLeaveDays()" is null
+	at com.smarthr.employee.service.EmployeeService.toDTO(EmployeeService.java:373)
+	at com.smarthr.employee.service.EmployeeService.getByEmployeeNumber(EmployeeService.java:105)
+	at com.smarthr.employee.service.EmployeeServiceTest.getByEmployeeNumber_whenExists_returnsEmployee(EmployeeServiceTest.java:110)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+com.smarthr.employee.service.EmployeeServiceTest.promote_updatesPositionAndSalary -- Time elapsed: 0.004 s <<< ERROR!
+java.lang.NullPointerException: Cannot invoke "java.lang.Integer.intValue()" because the return value of "com.smarthr.employee.model.Employee.getTotalLeaveDays()" is null
+	at com.smarthr.employee.service.EmployeeService.toDTO(EmployeeService.java:373)
+	at com.smarthr.employee.service.EmployeeService.promote(EmployeeService.java:203)
+	at com.smarthr.employee.service.EmployeeServiceTest.promote_updatesPositionAndSalary(EmployeeServiceTest.java:214)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+com.smarthr.employee.service.EmployeeServiceTest.putOnLeave_updatesLeaveBalance -- Time elapsed: 0.002 s <<< ERROR!
+java.lang.NullPointerException: Cannot invoke "java.lang.Integer.intValue()" because the return value of "com.smarthr.employee.model.Employee.getTotalLeaveDays()" is null
+	at com.smarthr.employee.service.EmployeeService.toDTO(EmployeeService.java:373)
+	at com.smarthr.employee.service.EmployeeService.putOnLeave(EmployeeService.java:160)
+	at com.smarthr.employee.service.EmployeeServiceTest.putOnLeave_updatesLeaveBalance(EmployeeServiceTest.java:175)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+com.smarthr.employee.service.EmployeeServiceTest.updateStatus_updatesEmployeeStatus -- Time elapsed: 0.001 s <<< ERROR!
+java.lang.NullPointerException: Cannot invoke "java.lang.Integer.intValue()" because the return value of "com.smarthr.employee.model.Employee.getTotalLeaveDays()" is null
+	at com.smarthr.employee.service.EmployeeService.toDTO(EmployeeService.java:373)
+	at com.smarthr.employee.service.EmployeeService.updateStatus(EmployeeService.java:147)
+	at com.smarthr.employee.service.EmployeeServiceTest.updateStatus_updatesEmployeeStatus(EmployeeServiceTest.java:155)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+com.smarthr.employee.service.EmployeeServiceTest.terminate_setsTerminatedStatus -- Time elapsed: 0.001 s <<< ERROR!
+java.lang.NullPointerException: Cannot invoke "java.lang.Integer.intValue()" because the return value of "com.smarthr.employee.model.Employee.getTotalLeaveDays()" is null
+	at com.smarthr.employee.service.EmployeeService.toDTO(EmployeeService.java:373)
+	at com.smarthr.employee.service.EmployeeService.terminate(EmployeeService.java:187)
+	at com.smarthr.employee.service.EmployeeServiceTest.terminate_setsTerminatedStatus(EmployeeServiceTest.java:194)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+com.smarthr.employee.service.EmployeeServiceTest.transfer_updatesDepartmentAndPosition -- Time elapsed: 0 s <<< ERROR!
+java.lang.NullPointerException: Cannot invoke "java.lang.Integer.intValue()" because the return value of "com.smarthr.employee.model.Employee.getTotalLeaveDays()" is null
+	at com.smarthr.employee.service.EmployeeService.toDTO(EmployeeService.java:373)
+	at com.smarthr.employee.service.EmployeeService.transfer(EmployeeService.java:220)
+	at com.smarthr.employee.service.EmployeeServiceTest.transfer_updatesDepartmentAndPosition(EmployeeServiceTest.java:233)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+com.smarthr.employee.service.EmployeeServiceTest.getById_whenExists_returnsEmployee -- Time elapsed: 0.001 s <<< ERROR!
+java.lang.NullPointerException: Cannot invoke "java.lang.Integer.intValue()" because the return value of "com.smarthr.employee.model.Employee.getTotalLeaveDays()" is null
+	at com.smarthr.employee.service.EmployeeService.toDTO(EmployeeService.java:373)
+	at com.smarthr.employee.service.EmployeeService.getById(EmployeeService.java:94)
+	at com.smarthr.employee.service.EmployeeServiceTest.getById_whenExists_returnsEmployee(EmployeeServiceTest.java:80)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+com.smarthr.employee.service.EmployeeServiceTest.getByDepartment_returnsDepartmentEmployees -- Time elapsed: 0.001 s <<< ERROR!
+java.lang.NullPointerException: Cannot invoke "java.lang.Integer.intValue()" because the return value of "com.smarthr.employee.model.Employee.getTotalLeaveDays()" is null
+	at com.smarthr.employee.service.EmployeeService.toDTO(EmployeeService.java:373)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:197)
+	at java.base/java.util.AbstractList$RandomAccessSpliterator.forEachRemaining(AbstractList.java:722)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:509)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:499)
+	at java.base/java.util.stream.ReduceOps$ReduceOp.evaluateSequential(ReduceOps.java:921)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:234)
+	at java.base/java.util.stream.ReferencePipeline.collect(ReferencePipeline.java:682)
+	at com.smarthr.employee.service.EmployeeService.getByDepartment(EmployeeService.java:119)
+	at com.smarthr.employee.service.EmployeeServiceTest.getByDepartment_returnsDepartmentEmployees(EmployeeServiceTest.java:251)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+com.smarthr.employee.service.EmployeeServiceTest.update_updatesFields -- Time elapsed: 0.003 s <<< ERROR!
+java.lang.NullPointerException: Cannot invoke "java.lang.Integer.intValue()" because the return value of "com.smarthr.employee.model.Employee.getTotalLeaveDays()" is null
+	at com.smarthr.employee.service.EmployeeService.toDTO(EmployeeService.java:373)
+	at com.smarthr.employee.service.EmployeeService.update(EmployeeService.java:76)
+	at com.smarthr.employee.service.EmployeeServiceTest.update_updatesFields(EmployeeServiceTest.java:137)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+com.smarthr.employee.service.EmployeeServiceTest.returnFromLeave_setsStatusToActive -- Time elapsed: 0.001 s <<< ERROR!
+java.lang.NullPointerException: Cannot invoke "java.lang.Integer.intValue()" because the return value of "com.smarthr.employee.model.Employee.getTotalLeaveDays()" is null
+	at com.smarthr.employee.service.EmployeeService.toDTO(EmployeeService.java:373)
+	at com.smarthr.employee.service.EmployeeService.returnFromLeave(EmployeeService.java:172)
+	at com.smarthr.employee.service.EmployeeServiceTest.returnFromLeave_setsStatusToActive(EmployeeServiceTest.java:282)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
