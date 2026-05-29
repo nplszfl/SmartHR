@@ -26,6 +26,9 @@
         <module>interview-service</module>
         <module>employee-service</module>
         <module>analytics-service</module>
+        <module>scheduling-service</module>
+        <module>satisfaction-service</module>
+        <module>recruitment-funnel-service</module>
     </modules>
 
     <properties>

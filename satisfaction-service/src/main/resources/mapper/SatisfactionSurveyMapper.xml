@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.smarthr.satisfaction.repository.SatisfactionSurveyRepository">
+    <select id="findByEmployeeId" resultType="com.smarthr.satisfaction.model.SatisfactionSurvey">
+        SELECT * FROM satisfaction_survey WHERE employee_id = #{employeeId} AND deleted = 0 ORDER BY survey_date DESC
+    </select>
+    <select id="findByCategory" resultType="com.smarthr.satisfaction.model.SatisfactionSurvey">
+        SELECT * FROM satisfaction_survey WHERE category = #{category} AND deleted = 0
+    </select>
+    <select id="findByDateRange" resultType="com.smarthr.satisfaction.model.SatisfactionSurvey">
+        SELECT * FROM satisfaction_survey WHERE survey_date BETWEEN #{startDate} AND #{endDate} AND deleted = 0
+    </select>
+    <select id="findAnonymousSurveys" resultType="com.smarthr.satisfaction.model.SatisfactionSurvey">
+        SELECT * FROM satisfaction_survey WHERE is_anonymous = true AND deleted = 0
+    </select>
+    <select id="findAverageScoreByCategory" resultType="java.lang.Double">
+        SELECT AVG(overall_score) FROM satisfaction_survey WHERE category = #{category} AND deleted = 0
+    </select>
+    <select id="countByCategory" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM satisfaction_survey WHERE category = #{category} AND deleted = 0
+    </select>
+</mapper>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.smarthr.scheduling.repository.EmployeeAvailabilityRepository">
+    <select id="findByEmployeeId" resultType="com.smarthr.scheduling.model.EmployeeAvailability">
+        SELECT * FROM employee_availability WHERE employee_id = #{employeeId} AND deleted = 0
+    </select>
+    <select id="findByDayOfWeek" resultType="com.smarthr.scheduling.model.EmployeeAvailability">
+        SELECT * FROM employee_availability WHERE day_of_week = #{dayOfWeek} AND deleted = 0
+    </select>
+    <select id="findByEmployeeIdAndDayOfWeek" resultType="com.smarthr.scheduling.model.EmployeeAvailability">
+        SELECT * FROM employee_availability WHERE employee_id = #{employeeId} AND day_of_week = #{dayOfWeek} AND deleted = 0
+    </select>
+    <delete id="deleteByEmployeeId">
+        DELETE FROM employee_availability WHERE employee_id = #{employeeId}
+    </delete>
+</mapper>

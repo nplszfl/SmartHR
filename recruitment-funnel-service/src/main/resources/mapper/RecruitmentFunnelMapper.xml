@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.smarthr.recruitment.repository.RecruitmentFunnelRepository">
+    <select id="findByJobId" resultType="com.smarthr.recruitment.model.RecruitmentFunnel">
+        SELECT * FROM recruitment_funnel WHERE job_id = #{jobId} AND deleted = 0
+    </select>
+    <select id="findByCandidateId" resultType="com.smarthr.recruitment.model.RecruitmentFunnel">
+        SELECT * FROM recruitment_funnel WHERE candidate_id = #{candidateId} AND deleted = 0
+    </select>
+    <select id="findByStage" resultType="com.smarthr.recruitment.model.RecruitmentFunnel">
+        SELECT * FROM recruitment_funnel WHERE stage = #{stage} AND deleted = 0
+    </select>
+    <select id="findByJobIdAndStage" resultType="com.smarthr.recruitment.model.RecruitmentFunnel">
+        SELECT * FROM recruitment_funnel WHERE job_id = #{jobId} AND stage = #{stage} AND deleted = 0
+    </select>
+    <select id="findBySource" resultType="com.smarthr.recruitment.model.RecruitmentFunnel">
+        SELECT * FROM recruitment_funnel WHERE source = #{source} AND deleted = 0
+    </select>
+    <select id="countByStage" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM recruitment_funnel WHERE stage = #{stage} AND deleted = 0
+    </select>
+    <select id="countByJobIdAndStage" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM recruitment_funnel WHERE job_id = #{jobId} AND stage = #{stage} AND deleted = 0
+    </select>
+    <select id="findActive" resultType="com.smarthr.recruitment.model.RecruitmentFunnel">
+        SELECT * FROM recruitment_funnel WHERE exited_at IS NULL AND deleted = 0
+    </select>
+</mapper>

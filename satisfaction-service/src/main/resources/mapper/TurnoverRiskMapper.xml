@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.smarthr.satisfaction.repository.TurnoverRiskRepository">
+    <select id="findByEmployeeId" resultType="com.smarthr.satisfaction.model.TurnoverRisk">
+        SELECT * FROM turnover_risk WHERE employee_id = #{employeeId} AND deleted = 0
+    </select>
+    <select id="findByRiskLevel" resultType="com.smarthr.satisfaction.model.TurnoverRisk">
+        SELECT * FROM turnover_risk WHERE risk_level = #{riskLevel} AND deleted = 0
+    </select>
+    <select id="findHighRisk" resultType="com.smarthr.satisfaction.model.TurnoverRisk">
+        SELECT * FROM turnover_risk WHERE risk_level IN ('high', 'critical') AND deleted = 0
+    </select>
+    <select id="findDueForReview" resultType="com.smarthr.satisfaction.model.TurnoverRisk">
+        SELECT * FROM turnover_risk WHERE next_review_date &lt;= #{reviewDate} AND deleted = 0
+    </select>
+    <select id="countByRiskLevel" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM turnover_risk WHERE risk_level = #{riskLevel} AND deleted = 0
+    </select>
+</mapper>

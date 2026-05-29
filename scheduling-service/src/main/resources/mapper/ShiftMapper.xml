@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.smarthr.scheduling.repository.ShiftRepository">
+    <select id="findByEmployeeId" resultType="com.smarthr.scheduling.model.Shift">
+        SELECT * FROM shift WHERE employee_id = #{employeeId} AND deleted = 0
+    </select>
+    <select id="findByShiftDate" resultType="com.smarthr.scheduling.model.Shift">
+        SELECT * FROM shift WHERE shift_date = #{shiftDate} AND deleted = 0
+    </select>
+    <select id="findByEmployeeIdAndDateRange" resultType="com.smarthr.scheduling.model.Shift">
+        SELECT * FROM shift WHERE employee_id = #{employeeId} AND shift_date BETWEEN #{startDate} AND #{endDate} AND deleted = 0
+    </select>
+    <select id="findByDepartmentAndDateRange" resultType="com.smarthr.scheduling.model.Shift">
+        SELECT * FROM shift WHERE department = #{department} AND shift_date BETWEEN #{startDate} AND #{endDate} AND deleted = 0
+    </select>
+    <select id="findOverlappingShifts" resultType="com.smarthr.scheduling.model.Shift">
+        SELECT * FROM shift 
+        WHERE employee_id = #{employeeId} 
+        AND shift_date = #{shiftDate}
+        AND deleted = 0
+        AND (
+            (start_time &lt; #{endTime} AND end_time &gt; #{startTime})
+        )
+        AND id != #{excludeShiftId}
+    </select>
+    <select id="findByStatus" resultType="com.smarthr.scheduling.model.Shift">
+        SELECT * FROM shift WHERE status = #{status} AND deleted = 0
+    </select>
+</mapper>
