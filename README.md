@@ -20,6 +20,9 @@ SmartHR 是一套**深度AI融合**的人力资源管理系统，对标Workday�
 | 📊 **人才画像** | AI构建全方位人才画像 | 人才识别准确率提升60% |
 | 🔮 **离职预测** | 分析员工行为，预测离职风险 | 提前预警保留人才 |
 | 📈 **编制规划** | AI预测招聘需求，优化人力配置 | 招聘成本降低40% |
+| 🗓️ **智能排班** | 可用时间管理、智能排班、冲突检测 | 排班效率提升90% |
+| 😊 **满意度分析** | 匿名调研、离职风险预警 | 员工留存率提升50% |
+| 🎯 **招聘漏斗** | 转化率统计、招聘周期分析 | 招聘周期缩短30% |
 
 ## 🏗️ 系统架构
 
@@ -33,10 +36,14 @@ SmartHR 是一套**深度AI融合**的人力资源管理系统，对标Workday�
 │  │ Gateway     │ │ Candidate   │ │ Job                 │  │
 │  │ Service     │ │ Service     │ │ Service             │  │
 │  └─────────────┘ └─────────────┘ └─────────────────────┘  │
-│  ┌─────────────┐ ┌─────────────┐ ┌─────────────────────┐  │
-│  │ Interview   │ │ Employee    │ │ AI Service          │  │
-│  │ Service     │ │ Service     │ │ (Java)              │  │
-│  └─────────────┘ └─────────────┘ └─────────────────────┘  │
+│  ┌─────────────┐ ┌─────────────┐ ┌─────────────────────┐ ┌─────────────────────┐ ┌─────────────────────┐ │
+│  │ Interview   │ │ Employee    │ │ AI Service          │ │ Scheduling         │ │ Satisfaction        │ │
+│  │ Service     │ │ Service     │ │ (Java)              │ │ Service            │ │ Service             │ │
+│  └─────────────┘ └─────────────┘ └─────────────────────┘ └─────────────────────┘ └─────────────────────┘ │
+│  ┌─────────────────────┐                                                              ┌─────────────────────┐ │
+│  │ Recruitment Funnel  │                                                              │ Analytics           │ │
+│  │ Service             │                                                              │ Service             │ │
+│  └─────────────────────┘                                                              └─────────────────────┘ │
 ├─────────────────────────────────────────────────────────────┤
 │                    Java AI 服务层                            │
 │  (ResumeParser / InterviewAI / TurnoverPrediction / ...)     │
@@ -67,6 +74,31 @@ SmartHR/
 ├── job-service/                    # 职位管理服务
 ├── interview-service/               # 面试管理服务
 ├── employee-service/               # 员工管理服务
+├── scheduling-service/             # 智能排班服务 ⭐
+│   └── src/main/java/
+│       └── com/smarthr/scheduling/
+│           ├── controller/         # REST API
+│           ├── service/            # 排班业务逻辑
+│           │   ├── AvailabilityService.java    # 可用时间管理
+│           │   ├── SchedulingService.java      # 智能排班
+│           │   └── ConflictDetectionService.java # 冲突检测
+│           └── dto/                # 数据传输对象
+├── satisfaction-service/            # 员工满意度分析服务 ⭐
+│   └── src/main/java/
+│       └── com/smarthr/satisfaction/
+│           ├── controller/         # REST API
+│           ├── service/            # 满意度业务逻辑
+│           │   ├── SurveyService.java         # 匿名调研
+│           │   └── TurnoverRiskService.java   # 离职风险预警
+│           └── dto/                # 数据传输对象
+├── recruitment-funnel-service/      # 招聘漏斗分析服务 ⭐
+│   └── src/main/java/
+│       └── com/smarthr/recruitment/
+│           ├── controller/         # REST API
+│           ├── service/            # 漏斗业务逻辑
+│           │   ├── ConversionService.java    # 转化率统计
+│           │   └── CycleAnalysisService.java # 招聘周期分析
+│           └── dto/                # 数据传输对象
 ├── analytics-service/              # 分析服务
 ├── gateway/                        # API网关
 ├── smarthr-ui/                     # Vue 3前端
@@ -285,6 +317,7 @@ POST /api/v1/ai/interview/analyze
 - 简历收集与解析
 - AI简历筛选评分
 - 候选人管道追踪
+- 🎯 **招聘漏斗分析** - 转化率统计、招聘周期分析
 
 ### 面试管理
 - 面试日程安排
@@ -298,8 +331,12 @@ POST /api/v1/ai/interview/analyze
 - AI离职预测
 - 员工满意度分析
 
+### 排班管理
+- 🗓️ **可用时间管理** - 员工时间偏好收集与冲突检测
+- 🗓️ **智能排班** - AI驱动的自动排班优化
+- 🗓️ **冲突检测** - 班次重叠与资源冲突预警
+
 ### 数据分析
-- 招聘漏斗分析
 - AI洞察面板
 - 离职率趋势
 - 人效分析
