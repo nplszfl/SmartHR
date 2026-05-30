@@ -285,4 +285,113 @@ class EmployeeServiceTest {
         verify(employeeRepository).updateById(argThat(emp -> 
                 "active".equals(emp.getEmployeeStatus())));
     }
+
+    @Test
+    void putOnLeave_withInsufficientLeaveDays_throwsException() {
+        // Arrange
+        Long empId = 1L;
+        Employee employee = new Employee();
+        employee.setId(empId);
+        employee.setEmployeeStatus("active");
+        employee.setTotalLeaveDays(20);
+        employee.setUsedLeaveDays(18); // Only 2 days remaining
+
+        when(employeeRepository.selectById(empId)).thenReturn(employee);
+
+        // Act & Assert
+        assertThatThrownBy(() -> employeeService.putOnLeave(empId, 5))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("Insufficient leave days");
+    }
+
+    @Test
+    void putOnLeave_whenAlreadyOnLeave_throwsException() {
+        // Arrange
+        Long empId = 1L;
+        Employee employee = new Employee();
+        employee.setId(empId);
+        employee.setEmployeeStatus("on_leave");
+        employee.setTotalLeaveDays(20);
+        employee.setUsedLeaveDays(5);
+
+        when(employeeRepository.selectById(empId)).thenReturn(employee);
+
+        // Act & Assert
+        assertThatThrownBy(() -> employeeService.putOnLeave(empId, 3))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("already on leave");
+    }
+
+    @Test
+    void updatePerformance_withInvalidRating_throwsException() {
+        // Arrange
+        Long empId = 1L;
+        Employee employee = new Employee();
+        employee.setId(empId);
+        employee.setEmployeeStatus("active");
+
+        when(employeeRepository.selectById(empId)).thenReturn(employee);
+
+        // Act & Assert
+        assertThatThrownBy(() -> employeeService.updatePerformance(empId, 6))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("Performance rating must be between 1 and 5");
+    }
+
+    @Test
+    void promote_withSalaryBelowMinimum_throwsException() {
+        // Arrange
+        Long empId = 1L;
+        Employee employee = new Employee();
+        employee.setId(empId);
+        employee.setPosition("Engineer");
+        employee.setSalary(new BigDecimal("5000"));
+
+        when(employeeRepository.selectById(empId)).thenReturn(employee);
+
+        // Act & Assert
+        assertThatThrownBy(() -> employeeService.promote(empId, "Senior Engineer", new BigDecimal("5100")))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("at least 5% higher");
+    }
+
+    @Test
+    void create_withDuplicateEmail_throwsException() {
+        // Arrange
+        EmployeeRequest request = new EmployeeRequest();
+        request.setFirstName("John");
+        request.setLastName("Doe");
+        request.setEmail("existing@company.com");
+        request.setDepartment("Engineering");
+        request.setPosition("Engineer");
+        request.setHireDate(LocalDate.now());
+
+        Employee existing = new Employee();
+        existing.setEmail("existing@company.com");
+
+        when(employeeRepository.selectOne(any())).thenReturn(existing);
+
+        // Act & Assert
+        assertThatThrownBy(() -> employeeService.create(request))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("email already exists");
+    }
+
+    @Test
+    void searchEmployees_findsByKeyword() {
+        // Arrange
+        Employee emp = new Employee();
+        emp.setId(1L);
+        emp.setFullName("John Doe");
+        emp.setDepartment("Engineering");
+
+        when(employeeRepository.selectList(any())).thenReturn(List.of(emp));
+
+        // Act
+        var result = employeeService.searchEmployees("John");
+
+        // Assert
+        assertThat(result).hasSize(1);
+        verify(employeeRepository).selectList(any());
+    }
 }

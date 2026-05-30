@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -169,5 +170,67 @@ public class InterviewController {
             "cancelled", interviewService.countByStatus(4),
             "rescheduled", interviewService.countByStatus(5)
         ));
+    }
+
+    /**
+     * Get all interview statistics.
+     */
+    @GetMapping("/statistics")
+    public ApiResponse<Map<String, Object>> getStatistics() {
+        return ApiResponse.success(interviewService.getStatistics());
+    }
+
+    /**
+     * Get interviews by date range.
+     */
+    @GetMapping("/date-range")
+    public ApiResponse<List<InterviewDTO>> getByDateRange(
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {
+        return ApiResponse.success(interviewService.getByDateRange(startDate, endDate));
+    }
+
+    /**
+     * Get average rating for an interviewer.
+     */
+    @GetMapping("/interviewer/{interviewerId}/average-rating")
+    public ApiResponse<Double> getAverageRating(@PathVariable Long interviewerId) {
+        return ApiResponse.success(interviewService.getAverageRating(interviewerId));
+    }
+
+    /**
+     * Get interview count by type.
+     */
+    @GetMapping("/count-by-type")
+    public ApiResponse<Map<Integer, Long>> countByType() {
+        return ApiResponse.success(interviewService.countByType());
+    }
+
+    /**
+     * Get interviews by interviewer and specific date.
+     */
+    @GetMapping("/interviewer/{interviewerId}/date/{date}")
+    public ApiResponse<List<InterviewDTO>> getByInterviewerAndDate(
+            @PathVariable Long interviewerId,
+            @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+        return ApiResponse.success(interviewService.getByInterviewerAndDate(interviewerId, date));
+    }
+
+    /**
+     * Get hiring recommendation summary for a candidate.
+     */
+    @GetMapping("/candidate/{candidateId}/hiring-summary")
+    public ApiResponse<Map<String, Object>> getCandidateHiringSummary(@PathVariable Long candidateId) {
+        return ApiResponse.success(interviewService.getCandidateHiringSummary(candidateId));
+    }
+
+    /**
+     * Bulk update interview status.
+     */
+    @PatchMapping("/bulk-status")
+    public ApiResponse<Integer> bulkUpdateStatus(
+            @RequestBody List<Long> ids,
+            @RequestParam Integer status) {
+        return ApiResponse.success(interviewService.bulkUpdateStatus(ids, status));
     }
 }

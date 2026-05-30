@@ -63,6 +63,11 @@ public class EmployeeController {
         return ApiResponse.success(employeeService.getByDepartment(department));
     }
 
+    @GetMapping("/search")
+    public ApiResponse<List<EmployeeDTO>> searchEmployees(@RequestParam String keyword) {
+        return ApiResponse.success(employeeService.searchEmployees(keyword));
+    }
+
     @GetMapping("/status/{status}")
     public ApiResponse<List<EmployeeDTO>> getByStatus(@PathVariable String status) {
         return ApiResponse.success(employeeService.getByStatus(status));

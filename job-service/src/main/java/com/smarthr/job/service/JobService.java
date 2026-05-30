@@ -21,6 +21,18 @@ public class JobService {
     private final JobRepository jobRepository;
 
     public JobDTO create(JobRequest request) {
+        // Validate salary range
+        if (request.getSalaryMin() != null && request.getSalaryMax() != null) {
+            if (request.getSalaryMax().compareTo(request.getSalaryMin()) < 0) {
+                throw new BusinessException(400, "Maximum salary must be greater than minimum salary");
+            }
+        }
+        
+        // Validate status
+        if (request.getStatus() != null && (request.getStatus() < 1 || request.getStatus() > 4)) {
+            throw new BusinessException(400, "Invalid status. Must be 1 (draft), 2 (open), 3 (paused), or 4 (closed)");
+        }
+        
         Job job = new Job();
         job.setTitle(request.getTitle());
         job.setDepartment(request.getDepartment());
@@ -93,6 +105,23 @@ public class JobService {
 
     public List<JobDTO> getByDepartment(String department) {
         return jobRepository.findByDepartment(department).stream().map(this::toDTO).toList();
+    }
+
+    public List<JobDTO> getByLocation(String location) {
+        return jobRepository.selectList(
+            new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<Job>()
+                .eq(Job::getLocation, location)
+                .orderByDesc(Job::getCreateTime)
+        ).stream().map(this::toDTO).toList();
+    }
+
+    public List<JobDTO> getByLocationAndStatus(String location, Integer status) {
+        return jobRepository.selectList(
+            new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<Job>()
+                .eq(Job::getLocation, location)
+                .eq(status != null, Job::getStatus, status)
+                .orderByDesc(Job::getCreateTime)
+        ).stream().map(this::toDTO).toList();
     }
 
     public void updateStatus(Long id, Integer status) {

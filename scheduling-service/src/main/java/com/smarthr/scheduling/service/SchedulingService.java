@@ -83,6 +83,38 @@ public class SchedulingService {
         log.info("Deleted availability {}", id);
     }
 
+    /**
+     * Delete availability by employee
+     */
+    @Transactional
+    public int deleteAvailabilityByEmployee(Long employeeId) {
+        List<EmployeeAvailability> availabilities = availabilityRepository.findByEmployeeId(employeeId);
+        for (EmployeeAvailability availability : availabilities) {
+            availabilityRepository.deleteById(availability.getId());
+        }
+        return availabilities.size();
+    }
+
+    /**
+     * Bulk create availability entries
+     */
+    @Transactional
+    public List<AvailabilityDTO> bulkCreateAvailability(List<AvailabilityRequest> requests) {
+        List<AvailabilityDTO> results = new ArrayList<>();
+        for (AvailabilityRequest request : requests) {
+            EmployeeAvailability availability = new EmployeeAvailability();
+            availability.setEmployeeId(request.getEmployeeId());
+            availability.setDayOfWeek(request.getDayOfWeek());
+            availability.setStartTime(request.getStartTime());
+            availability.setEndTime(request.getEndTime());
+            availability.setAvailabilityType(request.getAvailabilityType());
+            availability.setNotes(request.getNotes());
+            availabilityRepository.insert(availability);
+            results.add(toAvailabilityDTO(availability));
+        }
+        return results;
+    }
+
     // ==================== Shift Management ====================
 
     @Transactional
@@ -182,6 +214,46 @@ public class SchedulingService {
         shiftRepository.updateById(shift);
         log.info("Updated shift {} status to {}", id, status);
         return toShiftDTO(shift);
+    }
+
+    /**
+     * Cancel a shift
+     */
+    @Transactional
+    public ShiftDTO cancelShift(Long id) {
+        return updateShiftStatus(id, "cancelled");
+    }
+
+    /**
+     * Get shift count by employee in date range
+     */
+    public Map<Long, Long> countShiftsByEmployee(LocalDate startDate, LocalDate endDate) {
+        List<Shift> shifts = shiftRepository.findByDepartmentAndDateRange(null, startDate, endDate);
+        return shifts.stream()
+            .collect(Collectors.groupingBy(Shift::getEmployeeId, Collectors.counting()));
+    }
+
+    /**
+     * Bulk create shifts
+     */
+    @Transactional
+    public List<ShiftDTO> bulkCreateShifts(List<ShiftRequest> requests) {
+        List<ShiftDTO> results = new ArrayList<>();
+        for (ShiftRequest request : requests) {
+            Shift shift = new Shift();
+            shift.setEmployeeId(request.getEmployeeId());
+            shift.setShiftDate(request.getShiftDate());
+            shift.setStartTime(request.getStartTime());
+            shift.setEndTime(request.getEndTime());
+            shift.setShiftType(request.getShiftType());
+            shift.setStatus("scheduled");
+            shift.setDepartment(request.getDepartment());
+            shift.setNotes(request.getNotes());
+            shift.setPriority(request.getPriority());
+            shiftRepository.insert(shift);
+            results.add(toShiftDTO(shift));
+        }
+        return results;
     }
 
     // ==================== Smart Scheduling Algorithm ====================

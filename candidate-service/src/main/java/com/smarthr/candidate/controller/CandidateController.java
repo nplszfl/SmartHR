@@ -79,4 +79,38 @@ public class CandidateController {
     public ApiResponse<Map<String, Long>> countAllBySource() {
         return ApiResponse.success(candidateService.countAllBySource());
     }
+
+    @GetMapping("/statistics")
+    public ApiResponse<Map<String, Object>> getStatistics() {
+        return ApiResponse.success(candidateService.getStatistics());
+    }
+
+    @GetMapping("/search")
+    public ApiResponse<List<CandidateDTO>> searchByName(@RequestParam String name) {
+        return ApiResponse.success(candidateService.searchByName(name));
+    }
+
+    @GetMapping("/recent")
+    public ApiResponse<List<CandidateDTO>> getRecentApplicants(@RequestParam(defaultValue = "7") int days) {
+        return ApiResponse.success(candidateService.getRecentApplicants(days));
+    }
+
+    @GetMapping("/duplicates")
+    public ApiResponse<Map<String, List<CandidateDTO>>> findDuplicates() {
+        return ApiResponse.success(candidateService.findDuplicateCandidates());
+    }
+
+    @GetMapping("/check-duplicate")
+    public ApiResponse<Boolean> checkDuplicateEmail(
+            @RequestParam String email,
+            @RequestParam(required = false) Long excludeId) {
+        return ApiResponse.success(candidateService.isDuplicateEmail(email, excludeId));
+    }
+
+    @PatchMapping("/bulk-status")
+    public ApiResponse<Integer> bulkUpdateStatus(
+            @RequestBody List<Long> ids,
+            @RequestParam Integer status) {
+        return ApiResponse.success(candidateService.bulkUpdateStatus(ids, status));
+    }
 }

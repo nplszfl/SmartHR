@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/jobs")
@@ -56,6 +57,31 @@ public class JobController {
     @GetMapping("/department/{department}")
     public ApiResponse<List<JobDTO>> getByDepartment(@PathVariable String department) {
         return ApiResponse.success(jobService.getByDepartment(department));
+    }
+
+    @GetMapping("/location/{location}")
+    public ApiResponse<List<JobDTO>> getByLocation(@PathVariable String location) {
+        return ApiResponse.success(jobService.getByLocation(location));
+    }
+
+    @GetMapping("/location/{location}/status/{status}")
+    public ApiResponse<List<JobDTO>> getByLocationAndStatus(@PathVariable String location, @PathVariable Integer status) {
+        return ApiResponse.success(jobService.getByLocationAndStatus(location, status));
+    }
+
+    @GetMapping("/active")
+    public ApiResponse<List<JobDTO>> getActiveJobs() {
+        return ApiResponse.success(jobService.getActiveJobs());
+    }
+
+    @GetMapping("/search")
+    public ApiResponse<List<JobDTO>> searchJobs(@RequestParam String keyword) {
+        return ApiResponse.success(jobService.searchJobs(keyword));
+    }
+
+    @GetMapping("/statistics")
+    public ApiResponse<Map<String, Object>> getStatistics() {
+        return ApiResponse.success(jobService.getStatistics());
     }
 
     @PatchMapping("/{id}/status")

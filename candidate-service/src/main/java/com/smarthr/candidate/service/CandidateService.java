@@ -10,10 +10,12 @@ import com.smarthr.common.dto.PageResponse;
 import com.smarthr.common.exception.BusinessException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -160,6 +162,56 @@ public class CandidateService {
         stats.put("hired", countByStatus(5));
         stats.put("rejected", countByStatus(6));
         return stats;
+    }
+
+    /**
+     * Bulk update candidate status
+     */
+    @Transactional
+    public int bulkUpdateStatus(List<Long> ids, Integer status) {
+        if (ids == null || ids.isEmpty()) {
+            return 0;
+        }
+        int count = 0;
+        for (Long id : ids) {
+            Candidate candidate = candidateRepository.selectById(id);
+            if (candidate != null) {
+                candidate.setStatus(status);
+                candidateRepository.updateById(candidate);
+                count++;
+            }
+        }
+        return count;
+    }
+
+    /**
+     * Check for duplicate candidates by email
+     */
+    public boolean isDuplicateEmail(String email, Long excludeId) {
+        var wrapper = new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<Candidate>()
+            .eq(Candidate::getEmail, email);
+        if (excludeId != null) {
+            wrapper.ne(Candidate::getId, excludeId);
+        }
+        return candidateRepository.selectCount(wrapper) > 0;
+    }
+
+    /**
+     * Get all duplicate candidates grouped by email
+     */
+    public Map<String, List<CandidateDTO>> findDuplicateCandidates() {
+        Map<String, List<CandidateDTO>> duplicates = new HashMap<>();
+        List<Candidate> candidates = candidateRepository.selectList(null);
+        Map<String, List<Candidate>> grouped = candidates.stream()
+            .filter(c -> c.getEmail() != null)
+            .collect(Collectors.groupingBy(Candidate::getEmail));
+        
+        for (Map.Entry<String, List<Candidate>> entry : grouped.entrySet()) {
+            if (entry.getValue().size() > 1) {
+                duplicates.put(entry.getKey(), entry.getValue().stream().map(this::toDTO).toList());
+            }
+        }
+        return duplicates;
     }
 
     private CandidateDTO toDTO(Candidate candidate) {

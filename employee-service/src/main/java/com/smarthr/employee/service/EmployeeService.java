@@ -49,6 +49,20 @@ public class EmployeeService {
 
     @Transactional
     public EmployeeDTO create(EmployeeRequest request) {
+        // Validate email format
+        if (request.getEmail() != null && !request.getEmail().matches("^[A-Za-z0-9+_.-]+@(.+)$")) {
+            throw new BusinessException(400, "Invalid email format");
+        }
+        
+        // Check for duplicate email
+        Employee existingEmail = employeeRepository.selectOne(
+            new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<Employee>()
+                .eq(Employee::getEmail, request.getEmail())
+        );
+        if (existingEmail != null) {
+            throw new BusinessException(409, "Employee with this email already exists");
+        }
+        
         Employee employee = new Employee();
         mapRequestToEntity(request, employee);
         employee.setEmployeeNumber(generateEmployeeNumber());
@@ -67,6 +81,22 @@ public class EmployeeService {
         Employee employee = employeeRepository.selectById(id);
         if (employee == null) {
             throw new BusinessException(404, "Employee not found");
+        }
+        
+        // Validate email format if being updated
+        if (request.getEmail() != null && !request.getEmail().matches("^[A-Za-z0-9+_.-]+@(.+)$")) {
+            throw new BusinessException(400, "Invalid email format");
+        }
+        
+        // Check for duplicate email if email is being changed
+        if (request.getEmail() != null && !request.getEmail().equals(employee.getEmail())) {
+            Employee existingEmail = employeeRepository.selectOne(
+                new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<Employee>()
+                    .eq(Employee::getEmail, request.getEmail())
+            );
+            if (existingEmail != null) {
+                throw new BusinessException(409, "Employee with this email already exists");
+            }
         }
         
         mapRequestToEntity(request, employee);
@@ -131,6 +161,22 @@ public class EmployeeService {
         return employeeRepository.findByPosition(position).stream().map(this::toDTO).collect(Collectors.toList());
     }
 
+    public List<EmployeeDTO> searchEmployees(String keyword) {
+        return employeeRepository.selectList(
+            new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<Employee>()
+                .like(Employee::getFullName, keyword)
+                .or()
+                .like(Employee::getEmail, keyword)
+                .or()
+                .like(Employee::getEmployeeNumber, keyword)
+                .or()
+                .like(Employee::getDepartment, keyword)
+                .or()
+                .like(Employee::getPosition, keyword)
+                .orderByDesc(Employee::getCreateTime)
+        ).stream().map(this::toDTO).collect(Collectors.toList());
+    }
+
     public List<EmployeeDTO> getDirectReports(Long managerId) {
         return getByManagerId(managerId);
     }
@@ -152,6 +198,13 @@ public class EmployeeService {
         Employee employee = employeeRepository.selectById(id);
         if (employee == null) {
             throw new BusinessException(404, "Employee not found");
+        }
+        if ("on_leave".equals(employee.getEmployeeStatus())) {
+            throw new BusinessException(400, "Employee is already on leave");
+        }
+        int remainingDays = employee.getTotalLeaveDays() - employee.getUsedLeaveDays();
+        if (days > remainingDays) {
+            throw new BusinessException(400, "Insufficient leave days. Available: " + remainingDays);
         }
         employee.setEmployeeStatus("on_leave");
         employee.setUsedLeaveDays(employee.getUsedLeaveDays() + days);
@@ -193,6 +246,15 @@ public class EmployeeService {
         if (employee == null) {
             throw new BusinessException(404, "Employee not found");
         }
+        if (newPosition == null || newPosition.trim().isEmpty()) {
+            throw new BusinessException(400, "New position is required for promotion");
+        }
+        if (newSalary != null && employee.getSalary() != null) {
+            BigDecimal minExpectedSalary = employee.getSalary().multiply(new BigDecimal("1.05"));
+            if (newSalary.compareTo(minExpectedSalary) < 0) {
+                throw new BusinessException(400, "Promotion salary must be at least 5% higher than current salary");
+            }
+        }
         employee.setPosition(newPosition);
         if (newSalary != null) {
             employee.setSalary(newSalary);
@@ -225,6 +287,9 @@ public class EmployeeService {
         Employee employee = employeeRepository.selectById(id);
         if (employee == null) {
             throw new BusinessException(404, "Employee not found");
+        }
+        if (rating == null || rating < 1 || rating > 5) {
+            throw new BusinessException(400, "Performance rating must be between 1 and 5");
         }
         employee.setPerformanceRating(rating);
         employee.setLastReviewDate(LocalDateTime.now());

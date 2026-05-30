@@ -120,11 +120,41 @@ public class SchedulingController {
     }
 
     // ==================== Statistics ====================
-
     @GetMapping("/statistics")
     public ApiResponse<Map<String, Object>> getStatistics(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {
         return ApiResponse.success(schedulingService.getScheduleStatistics(startDate, endDate));
+    }
+
+    // ==================== Bulk Operations ====================
+
+    @PostMapping("/availability/bulk")
+    public ApiResponse<List<AvailabilityDTO>> bulkCreateAvailability(
+            @Valid @RequestBody List<AvailabilityRequest> requests) {
+        return ApiResponse.success(schedulingService.bulkCreateAvailability(requests));
+    }
+
+    @DeleteMapping("/availability/employee/{employeeId}")
+    public ApiResponse<Integer> deleteAvailabilityByEmployee(@PathVariable Long employeeId) {
+        return ApiResponse.success(schedulingService.deleteAvailabilityByEmployee(employeeId));
+    }
+
+    @PostMapping("/shifts/bulk")
+    public ApiResponse<List<ShiftDTO>> bulkCreateShifts(
+            @Valid @RequestBody List<ShiftRequest> requests) {
+        return ApiResponse.success(schedulingService.bulkCreateShifts(requests));
+    }
+
+    @PostMapping("/shifts/{id}/cancel")
+    public ApiResponse<ShiftDTO> cancelShift(@PathVariable Long id) {
+        return ApiResponse.success(schedulingService.cancelShift(id));
+    }
+
+    @GetMapping("/shifts/count-by-employee")
+    public ApiResponse<Map<Long, Long>> countShiftsByEmployee(
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {
+        return ApiResponse.success(schedulingService.countShiftsByEmployee(startDate, endDate));
     }
 }

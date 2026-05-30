@@ -10,10 +10,14 @@ import com.smarthr.common.dto.PageResponse;
 import com.smarthr.common.exception.BusinessException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -183,6 +187,117 @@ public class InterviewService {
         stats.put("cancelled", countByStatus(4));
         stats.put("rescheduled", countByStatus(5));
         return stats;
+    }
+
+    /**
+     * Get interviews by date range
+     */
+    public List<InterviewDTO> getByDateRange(LocalDate startDate, LocalDate endDate) {
+        LocalDateTime start = startDate.atStartOfDay();
+        LocalDateTime end = endDate.plusDays(1).atStartOfDay();
+        return interviewRepository.selectList(
+            new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<Interview>()
+                .ge(Interview::getScheduledAt, start)
+                .lt(Interview::getScheduledAt, end)
+                .orderByAsc(Interview::getScheduledAt)
+        ).stream().map(this::toDTO).collect(Collectors.toList());
+    }
+
+    /**
+     * Get average rating for an interviewer
+     */
+    public Double getAverageRating(Long interviewerId) {
+        List<Interview> completed = interviewRepository.selectList(
+            new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<Interview>()
+                .eq(Interview::getInterviewerId, interviewerId)
+                .isNotNull(Interview::getRating)
+        );
+        if (completed.isEmpty()) {
+            return null;
+        }
+        return completed.stream()
+            .filter(i -> i.getRating() != null)
+            .mapToInt(Interview::getRating)
+            .average()
+            .orElse(0.0);
+    }
+
+    /**
+     * Get interview count by type
+     */
+    public Map<Integer, Long> countByType() {
+        List<Interview> interviews = interviewRepository.selectList(null);
+        return interviews.stream()
+            .filter(i -> i.getType() != null)
+            .collect(Collectors.groupingBy(Interview::getType, Collectors.counting()));
+    }
+
+    /**
+     * Get interviews by date for a specific interviewer
+     */
+    public List<InterviewDTO> getByInterviewerAndDate(Long interviewerId, LocalDate date) {
+        LocalDateTime start = date.atStartOfDay();
+        LocalDateTime end = date.plusDays(1).atStartOfDay();
+        return interviewRepository.selectList(
+            new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<Interview>()
+                .eq(Interview::getInterviewerId, interviewerId)
+                .ge(Interview::getScheduledAt, start)
+                .lt(Interview::getScheduledAt, end)
+        ).stream().map(this::toDTO).collect(Collectors.toList());
+    }
+
+    /**
+     * Bulk update interview status
+     */
+    @Transactional
+    public int bulkUpdateStatus(List<Long> ids, Integer status) {
+        if (ids == null || ids.isEmpty()) {
+            return 0;
+        }
+        int count = 0;
+        for (Long id : ids) {
+            Interview interview = interviewRepository.selectById(id);
+            if (interview != null) {
+                interview.setStatus(status);
+                interviewRepository.updateById(interview);
+                count++;
+            }
+        }
+        return count;
+    }
+
+    /**
+     * Get hiring recommendation summary for a candidate
+     */
+    public Map<String, Object> getCandidateHiringSummary(Long candidateId) {
+        List<Interview> interviews = interviewRepository.findByCandidateId(candidateId);
+        Map<String, Object> summary = new HashMap<>();
+        summary.put("totalInterviews", interviews.size());
+        
+        long completed = interviews.stream().filter(i -> i.getStatus() == 3).count();
+        summary.put("completedInterviews", completed);
+        
+        List<Integer> ratings = interviews.stream()
+            .filter(i -> i.getRating() != null)
+            .map(Interview::getRating)
+            .toList();
+        summary.put("ratings", ratings);
+        
+        if (!ratings.isEmpty()) {
+            summary.put("averageRating", ratings.stream().mapToInt(Integer::intValue).average().orElse(0.0));
+        }
+        
+        long strongHires = interviews.stream()
+            .filter(i -> "strong_hire".equals(i.getResultRecommendation()))
+            .count();
+        long noHires = interviews.stream()
+            .filter(i -> "no_hire".equals(i.getResultRecommendation()) || "strong_no_hire".equals(i.getResultRecommendation()))
+            .count();
+        
+        summary.put("strongHires", strongHires);
+        summary.put("noHires", noHires);
+        
+        return summary;
     }
 
     private InterviewDTO toDTO(Interview interview) {
