@@ -49,6 +49,16 @@ public class SatisfactionController {
         return ApiResponse.success(satisfactionService.getRecentSurveys(limit));
     }
 
+    @GetMapping("/surveys/anonymous")
+    public ApiResponse<List<SurveyDTO>> getAnonymousSurveys() {
+        return ApiResponse.success(satisfactionService.getAnonymousSurveys());
+    }
+
+    @GetMapping("/surveys/{id}/responses")
+    public ApiResponse<List<SurveyResponseDto>> getSurveyResponses(@PathVariable Long id) {
+        return ApiResponse.success(satisfactionService.getSurveyResponses(id));
+    }
+
     // ==================== Trend Analysis ====================
 
     @GetMapping("/trends")
@@ -58,12 +68,46 @@ public class SatisfactionController {
         return ApiResponse.success(satisfactionService.getSatisfactionTrend(category, months));
     }
 
+    @GetMapping("/dimensions/rank")
+    public ApiResponse<List<TopDimensionDto>> getDimensionRanking(
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {
+        return ApiResponse.success(satisfactionService.getTopAndBottomDimensions(startDate, endDate));
+    }
+
     @GetMapping("/statistics")
     public ApiResponse<Map<String, Object>> getStatistics(
             @RequestParam(defaultValue = "quarterly") String category,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {
         return ApiResponse.success(satisfactionService.getSurveyStatistics(category, startDate, endDate));
+    }
+
+    // ==================== Department Analytics ====================
+
+    @GetMapping("/departments/{department}")
+    public ApiResponse<DepartmentSatisfactionDto> getDepartmentSatisfaction(
+            @PathVariable String department,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {
+        return ApiResponse.success(satisfactionService.getDepartmentSatisfaction(department, startDate, endDate));
+    }
+
+    @GetMapping("/departments")
+    public ApiResponse<List<DepartmentSatisfactionDto>> listDepartmentSatisfaction() {
+        return ApiResponse.success(satisfactionService.listDepartmentSatisfactionRollup());
+    }
+
+    // ==================== Question-Level Analytics ====================
+
+    @GetMapping("/questions/{questionCode}")
+    public ApiResponse<QuestionAnalysisDto> getQuestionAnalytics(
+            @PathVariable String questionCode,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate overallStart,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate overallEnd,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate recentStart) {
+        return ApiResponse.success(satisfactionService.getQuestionAnalytics(
+                questionCode, overallStart, overallEnd, recentStart));
     }
 
     // ==================== Turnover Risk ====================
@@ -86,6 +130,11 @@ public class SatisfactionController {
     @GetMapping("/risk/critical")
     public ApiResponse<List<TurnoverRiskDTO>> getCriticalRisks() {
         return ApiResponse.success(satisfactionService.getCriticalRisks());
+    }
+
+    @GetMapping("/risk/count/{riskLevel}")
+    public ApiResponse<Long> countByRiskLevel(@PathVariable String riskLevel) {
+        return ApiResponse.success(satisfactionService.countByRiskLevel(riskLevel));
     }
 
     @PatchMapping("/risk/{id}")

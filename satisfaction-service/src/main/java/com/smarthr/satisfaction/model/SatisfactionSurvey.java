@@ -24,4 +24,6 @@ public class SatisfactionSurvey extends BaseEntity {
     private LocalDate surveyDate;
     private LocalDateTime submittedAt;
     private Boolean isAnonymous;
+    /** Optional department tag — set from SurveyRequest.department when present. */
+    private String department;
 }

@@ -7,4 +7,31 @@
     <select id="findByQuestionCode" resultType="com.smarthr.satisfaction.model.SurveyResponse">
         SELECT * FROM survey_response WHERE question_code = #{questionCode} AND deleted = 0
     </select>
+
+    <select id="countByQuestionCode" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM survey_response WHERE question_code = #{questionCode} AND deleted = 0
+    </select>
+    <select id="averageScoreByQuestionCode" resultType="java.lang.Double">
+        SELECT AVG(score) FROM survey_response WHERE question_code = #{questionCode} AND deleted = 0
+    </select>
+    <select id="averageScoreByQuestionCodeAndDateRange" resultType="java.lang.Double">
+        SELECT AVG(score) FROM survey_response
+        WHERE question_code = #{questionCode}
+          AND submitted_at BETWEEN #{startDate} AND #{endDate}
+          AND deleted = 0
+    </select>
+    <select id="countPromoters" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM survey_response
+        WHERE question_code = #{questionCode} AND score &gt;= 4 AND deleted = 0
+    </select>
+    <select id="countDetractors" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM survey_response
+        WHERE question_code = #{questionCode} AND score &lt;= 2 AND deleted = 0
+    </select>
+    <select id="findByQuestionCodeAndDateRange" resultType="com.smarthr.satisfaction.model.SurveyResponse">
+        SELECT * FROM survey_response
+        WHERE question_code = #{questionCode}
+          AND submitted_at BETWEEN #{startDate} AND #{endDate}
+          AND deleted = 0
+    </select>
 </mapper>

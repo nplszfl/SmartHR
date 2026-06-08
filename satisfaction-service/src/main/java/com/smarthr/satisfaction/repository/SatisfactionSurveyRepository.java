@@ -13,4 +13,13 @@ public interface SatisfactionSurveyRepository extends BaseMapper<SatisfactionSur
     List<SatisfactionSurvey> findAnonymousSurveys();
     Double findAverageScoreByCategory(@Param("category") String category);
     Long countByCategory(@Param("category") String category);
+
+    // Department-level analytics (added with this change).
+    List<SatisfactionSurvey> findByDepartment(@Param("department") String department);
+    List<SatisfactionSurvey> findByDepartmentAndDateRange(@Param("department") String department,
+                                                          @Param("startDate") LocalDate startDate,
+                                                          @Param("endDate") LocalDate endDate);
+    List<String> listDistinctDepartments();
+    Long countByDepartment(@Param("department") String department);
+    Double findByDepartmentAvgScore(@Param("department") String department);
 }

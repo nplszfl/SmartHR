@@ -5,6 +5,7 @@ import com.smarthr.satisfaction.dto.SurveyDTO;
 import com.smarthr.satisfaction.dto.SurveyRequest;
 import com.smarthr.satisfaction.dto.TurnoverRiskDTO;
 import com.smarthr.satisfaction.model.SatisfactionSurvey;
+import com.smarthr.satisfaction.model.SurveyResponse;
 import com.smarthr.satisfaction.model.TurnoverRisk;
 import com.smarthr.satisfaction.repository.SatisfactionSurveyRepository;
 import com.smarthr.satisfaction.repository.SurveyResponseRepository;
@@ -61,7 +62,6 @@ class SatisfactionServiceTest {
         request.setIsAnonymous(true);
 
         when(surveyRepository.insert(any(SatisfactionSurvey.class))).thenReturn(1);
-        when(surveyRepository.findByEmployeeId(1L)).thenReturn(List.of());
 
         // Act
         SurveyDTO result = satisfactionService.submitSurvey(request);
@@ -71,6 +71,8 @@ class SatisfactionServiceTest {
         assertThat(result.getOverallScore()).isEqualTo(4);
         assertThat(result.getIsAnonymous()).isTrue();
         verify(surveyRepository).insert(any(SatisfactionSurvey.class));
+        // No per-question responses were supplied, so no response rows should be written.
+        verify(responseRepository, times(0)).insert(any(SurveyResponse.class));
     }
 
     @Test

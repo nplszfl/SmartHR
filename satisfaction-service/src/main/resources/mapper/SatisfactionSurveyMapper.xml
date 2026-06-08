@@ -19,4 +19,22 @@
     <select id="countByCategory" resultType="java.lang.Long">
         SELECT COUNT(*) FROM satisfaction_survey WHERE category = #{category} AND deleted = 0
     </select>
+    <select id="findByDepartment" resultType="com.smarthr.satisfaction.model.SatisfactionSurvey">
+        SELECT * FROM satisfaction_survey WHERE department = #{department} AND deleted = 0 ORDER BY survey_date DESC
+    </select>
+    <select id="findByDepartmentAndDateRange" resultType="com.smarthr.satisfaction.model.SatisfactionSurvey">
+        SELECT * FROM satisfaction_survey
+        WHERE department = #{department}
+          AND survey_date BETWEEN #{startDate} AND #{endDate}
+          AND deleted = 0
+    </select>
+    <select id="listDistinctDepartments" resultType="java.lang.String">
+        SELECT DISTINCT department FROM satisfaction_survey WHERE deleted = 0 AND department IS NOT NULL
+    </select>
+    <select id="countByDepartment" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM satisfaction_survey WHERE department = #{department} AND deleted = 0
+    </select>
+    <select id="findByDepartmentAvgScore" resultType="java.lang.Double">
+        SELECT AVG(overall_score) FROM satisfaction_survey WHERE department = #{department} AND deleted = 0
+    </select>
 </mapper>
